@@ -125,10 +125,6 @@ func ValidateMenu(m Menu) error {
 		return errors.New("nil menu not allowed")
 	case m.MenuName() == "":
 		return errors.New("missing menu name")
-	// case m.PreviousMenu() == "":
-	// return fmt.Errorf("previous menu for %s is missing", m.MenuName())
-	case m.NextMenu() == "":
-		return fmt.Errorf("next menu for %s is missing", m.MenuName())
 	}
 	return nil
 }
@@ -419,7 +415,7 @@ func (app *UssdApp) getPreviousPayload(ctx context.Context, previousPayload stri
 // This helper is usually called after the user has input wrong details and you want to return the same menu
 // but a the helper string appended on the top of the menu.
 // The helper is mearnt to guide the user on what went wrong
-func (app *UssdApp) PreviousMenuWithError(ctx context.Context, payload UssdPayload, currMenu Menu, errorText string) (SessionResponse, error) {
+func (app *UssdApp) PreviousMenuWithError(ctx context.Context, payload UssdPayload, errorText string) (SessionResponse, error) {
 	// Get previous menu
 	val, err := app.Cache().GetMapFields(ctx, app.GetSessionKey(payload), currentMenuKey, currentPayload)
 	if err != nil {
@@ -525,9 +521,9 @@ func WriteUSSDResponse(w http.ResponseWriter, up UssdPayload, sr SessionResponse
 		valErr := sr.StatusMessage()
 		switch {
 		case strings.HasPrefix(res, conPrefix):
-			res = fmt.Sprintf("CON %s\n%s", valErr, res[4:])
+			res = fmt.Sprintf("CON %s\n%s", valErr, strings.TrimSpace(strings.TrimPrefix(res, conPrefix)))
 		case strings.HasPrefix(res, endPrefix):
-			res = fmt.Sprintf("END %s\n%s", valErr, res[4:])
+			res = fmt.Sprintf("END %s\n%s", valErr, strings.TrimSpace(strings.TrimPrefix(res, endPrefix)))
 		case strings.HasPrefix(res, uprPrefix):
 		default:
 			res = fmt.Sprintf("CON %s\n%s", valErr, res)
@@ -549,6 +545,10 @@ func WriteUSSDResponse(w http.ResponseWriter, up UssdPayload, sr SessionResponse
 // UpdateNextMenu will get the next menu for current menu and save it as current menu
 func (app *UssdApp) UpdateNextMenu(ctx context.Context, payload UssdPayload, currMenu Menu) error {
 	if payload.ValidationFailed() || payload.(*ussdPayload).data.skip {
+		return nil
+	}
+
+	if currMenu.NextMenu() == "" {
 		return nil
 	}
 

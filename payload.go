@@ -2,7 +2,6 @@ package ussdapp
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -123,10 +122,13 @@ func UssdPayloadFromRequest(r *http.Request) UssdPayload {
 			},
 		}
 	case http.MethodPost:
+		if r.Body == nil {
+			return payload
+		}
 		p := &incomingUssd{}
 		err := json.NewDecoder(r.Body).Decode(p)
 		if err != nil {
-			fmt.Println(err)
+			return payload
 		}
 
 		ussdStr, err := url.QueryUnescape(p.UssdString)
