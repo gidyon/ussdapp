@@ -46,8 +46,14 @@ func (app *UssdApp) saveLogsWorker(ctx context.Context) {
 				app.opt.Logger.Infof("INSERT USSD LOGS: channel is filled, draining and expanding channel to capacity %d", currCap)
 
 				// Drain the channel
-				for v := range app.logsChan {
-					logs = append(logs, v)
+			drain:
+				for {
+					select {
+					case v := <-app.logsChan:
+						logs = append(logs, v)
+					default:
+						break drain
+					}
 				}
 
 				// Update channel capacity
@@ -65,7 +71,6 @@ func (app *UssdApp) saveLogsWorker(ctx context.Context) {
 			return app.opt.SQLDB.Transaction(func(tx *gorm.DB) error {
 				err1 := tx.CreateInBatches(logs, len(logs)+1).Error
 				if err1 != nil {
-					tx.Rollback()
 					app.opt.Logger.Errorf("INSERT USSD LOGS FAILED (SAVING LOGS IN FILE ...): %v", err1)
 
 					// Get directory

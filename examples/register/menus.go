@@ -56,7 +56,7 @@ func registerUserMenus(ussdApp *ussdapp.UssdApp) {
 				return ussdApp.ReplaceMenuWithName(ctx, loginMenu, up)
 			default:
 				// They did not select 1 or 2
-				return ussdApp.PreviousMenuWithError(ctx, up, menu, "Wrong selection")
+				return ussdApp.PreviousMenuWithError(ctx, up, "Wrong selection")
 			}
 
 			return menu.ExecuteMenuArgs(english), nil
@@ -101,7 +101,7 @@ func registerUserMenus(ussdApp *ussdapp.UssdApp) {
 			// Check if user exists
 			_, ok := users[up.UssdCurrentParam()]
 			if !ok {
-				return ussdApp.PreviousMenuWithError(ctx, up, menu, "Username does not exist")
+				return ussdApp.PreviousMenuWithError(ctx, up, "Username does not exist")
 			}
 
 			// We can save data to cache
@@ -154,7 +154,7 @@ func registerUserMenus(ussdApp *ussdapp.UssdApp) {
 				// We replace with Change language menu
 				// return ussdApp.ReplaceMenuWithName(ctx, "language", up)
 			default:
-				return ussdApp.PreviousMenuWithError(ctx, up, menu, "Incorrect selection")
+				return ussdApp.PreviousMenuWithError(ctx, up, "Incorrect selection")
 			}
 
 			// default menu
